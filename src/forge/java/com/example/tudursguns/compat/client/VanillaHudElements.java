@@ -10,4 +10,5 @@ public final class VanillaHudElements {
 	}
 
 	public static final ResourceLocation CROSSHAIR = VanillaGuiOverlay.CROSSHAIR.id();
+	public static final ResourceLocation SLEEP = VanillaGuiOverlay.SLEEP_FADE.id();
 }

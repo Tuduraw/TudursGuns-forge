@@ -1,6 +1,14 @@
 --- a/com/example/tudursguns/item/HandheldWeaponItem.java
 +++ b/com/example/tudursguns/item/HandheldWeaponItem.java
-@@ -141,6 +141,16 @@
+@@ -11,7 +11,6 @@
+ import com.example.tudursvehiclemod.asset.WeaponStats;
+ import java.util.function.Consumer;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.server.level.ServerLevel;
+@@ -143,6 +142,16 @@
  		return MAX_USE_TICKS;
  	}
  
@@ -17,3 +25,13 @@
  	@Override
  	public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level tvmLevel, Entity entity, int tvmSlot, boolean tvmSelected) {
  		if (!(tvmLevel instanceof ServerLevel world)) {
+@@ -163,8 +172,7 @@
+ 		// Builds a new attribute component, so not every tick: a stack that should hit harder but has no
+ 		// modifier yet (fresh from a recipe or command) gets it now, the rest are re-checked periodically.
+ 		// Attachment changes apply it themselves (applyAttachmentEffects).
+-		if (isComponentCheckTick(world, stack)
+-				|| (base.handling().meleeDamage() > 0f && !stack.has(DataComponents.ATTRIBUTE_MODIFIERS))) {
++		if (isComponentCheckTick(world, stack)) { // Forge 1.20.1: melee damage comes from getAttributeModifiers instead
+ 			HandheldCombat.syncMeleeDamage(stack, base);
+ 		}
+ 		// A lock only lasts while this weapon is actually being held down.

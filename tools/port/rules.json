@@ -22,6 +22,11 @@
  },
  "regex": [
   {
+   "_why": "TudursGuns: EntityType.getSpawnAABB is 1.20.2+ (1.20.1: getAABB)",
+   "find": "\\.getSpawnAABB\\(",
+   "replace": ".getAABB("
+  },
+  {
    "_why": "TudursGuns: 1.21.4 special item models -> compat (forge.client.SpecialItemModels)",
    "find": "net\\.minecraft\\.client\\.renderer\\.special\\.(SpecialModelRenderers?)\\b",
    "replace": "com.example.tudursguns.compat.client.\\1"

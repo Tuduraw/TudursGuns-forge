@@ -57,6 +57,15 @@ public class ObjHandheldModelRenderer implements SpecialModelRenderer<ObjHandhel
 						com.example.tudursguns.registry.ModComponents.AMMO.getOrDefault(stack, 0));
 	}
 
+	/** Whether an inventory must draw this stack every frame instead of reusing its first picture: until
+	 * its definition has arrived and its textures have loaded (addon textures load a tick or two after
+	 * they're first drawn). Everything else that changes how it looks is part of Data. */
+	public boolean needsRedraw(ItemStack stack) {
+		ResourceLocation weaponId = com.example.tudursguns.registry.ModComponents.WEAPON.get(stack);
+		HandheldDefinition def = weaponId == null ? null : ModDefinitions.HANDHELD.getAny(weaponId);
+		return def == null || !WeaponModelDrawer.texturesReady(def, WeaponModifiers.fitted(stack));
+	}
+
 	@Override
 	public void submit(Data data, ItemDisplayContext displayContext, PoseStack matrices,
 			SubmitNodeCollector queue, int light, int overlay, boolean glint, int outlineColor) {

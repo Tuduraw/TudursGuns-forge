@@ -1,16 +1,13 @@
 package com.example.tudursguns.screen;
 
 import com.example.tudursguns.block.SoldierPostBlockEntity;
-import com.example.tudursguns.item.HandheldWeaponItem;
 import com.example.tudursguns.network.SoldierRoutePayload;
 import com.example.tudursguns.registry.ModBlocks;
 import com.example.tudursguns.registry.ModScreenHandlers;
-import com.example.tudursvehiclemod.item.DroneRouteBookItem;
 import com.example.tudursvehiclemod.compat.fabric.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -53,7 +50,7 @@ public class SoldierPostScreenHandler extends AbstractContainerMenu {
 		this.addSlot(new Slot(inventory, SoldierPostBlockEntity.WEAPON_SLOT, WEAPON_X, WEAPON_Y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return HandheldWeaponItem.isWeapon(stack);
+				return SoldierPostBlockEntity.mayPlace(this.getContainerSlot(), stack);
 			}
 
 			@Override
@@ -62,11 +59,10 @@ public class SoldierPostScreenHandler extends AbstractContainerMenu {
 			}
 		});
 		for (int i = 0; i < 4; i++) {
-			EquipmentSlot slot = SoldierPostBlockEntity.EQUIPMENT_SLOTS[1 + i];
 			this.addSlot(new Slot(inventory, SoldierPostBlockEntity.ARMOR_SLOT_START + i, ARMOR_X, TOP_Y + i * 18) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return fitsArmorSlot(stack, slot);
+					return SoldierPostBlockEntity.mayPlace(this.getContainerSlot(), stack);
 				}
 
 				@Override
@@ -79,14 +75,14 @@ public class SoldierPostScreenHandler extends AbstractContainerMenu {
 			this.addSlot(new Slot(inventory, SoldierPostBlockEntity.FOOD_SLOT_START + i, FOOD_X + (i % 3) * 18, TOP_Y + (i / 3) * 18) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
-					return stack.isEdible();
+					return SoldierPostBlockEntity.mayPlace(this.getContainerSlot(), stack);
 				}
 			});
 		}
 		this.addSlot(new Slot(inventory, SoldierPostBlockEntity.BOOK_SLOT, WEAPON_X, BOOK_Y) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
-				return stack.getItem() instanceof DroneRouteBookItem;
+				return SoldierPostBlockEntity.mayPlace(this.getContainerSlot(), stack);
 			}
 
 			@Override
@@ -96,12 +92,6 @@ public class SoldierPostScreenHandler extends AbstractContainerMenu {
 		});
 		com.example.tudursguns.compat.Menus.addPlayerSlots(this::addSlot, playerInventory, 8, PLAYER_INVENTORY_Y);
 		this.addDataSlots(properties);
-	}
-
-	private static boolean fitsArmorSlot(ItemStack stack, EquipmentSlot slot) {
-		return stack.getItem() instanceof net.minecraft.world.item.ArmorItem || stack.getItem() instanceof com.example.tudursguns.item.ArmorItem
-				? net.minecraft.world.entity.LivingEntity.getEquipmentSlotForItem(stack) == slot
-				: stack.getEquipmentSlot() == slot;
 	}
 
 	public int property(int index) {

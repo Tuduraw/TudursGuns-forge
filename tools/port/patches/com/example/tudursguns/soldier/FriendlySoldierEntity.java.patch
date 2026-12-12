@@ -1,6 +1,6 @@
 --- a/com/example/tudursguns/soldier/FriendlySoldierEntity.java
 +++ b/com/example/tudursguns/soldier/FriendlySoldierEntity.java
-@@ -210,4 +210,10 @@
+@@ -213,4 +213,10 @@
  		super.readAdditionalSaveData(tvmTag);
  		this.postPos = com.example.tudursguns.compat.Views.read(view, "post", BlockPos.CODEC).orElse(BlockPos.ZERO);
  	}

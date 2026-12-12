@@ -28,7 +28,9 @@ public class ArmorItem extends DefinedItem<ArmorDefinition> {
 			return;
 		}
 		ArmorDefinition def = ModDefinitions.ARMOR.getServer(com.example.tudursguns.registry.ModComponents.ARMOR.get(stack));
-		if (def != null) {
+		// Rebuilding the components (equippable, sound lookup, attributes) every tick per piece is wasteful:
+		// a stack without them (a /give) gets them now, the rest are re-checked periodically.
+		if (def != null && isComponentCheckTick(world, stack)) {
 			ArmorEffects.applyComponents(stack, def);
 		}
 	}

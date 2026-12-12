@@ -16,7 +16,7 @@ libs/            前提MOD (Forge 版) の jar を置く (git 管理外)
 
 - JDK 17 (ForgeGradle 6 のビルド用) と JDK 21 (生成時に Fabric 版の Loom を動かす用)
 - Fabric 版 (TudursGuns) を一度ビルド済みであること (Loom キャッシュに 1.21.11 の Mojang マッピングが必要)
-- 前提MOD Forge 版の jar (`libs/tudursvehiclemod-1.1.1-forge-1.20.1.jar`)
+- 前提MOD Forge 版の jar (`libs/tudursvehiclemod-1.2.0-pre1-forge-1.20.1.jar`)
 
 ## 生成とビルド
 
@@ -158,3 +158,18 @@ python3 tools/port/port.py makepatches
 - 弾薬アイテム (収録武器の専用弾薬・汎用弾薬・`"ammo": "none"`) を `port.py update` で取り込み。手直しは不要だった
 - 確認 (開発環境クライアント): 弾薬なしでのリロード (「弾薬がありません」)、Pistol Rounds 2 個でリボルバーに 6 発装填 (1 個消費)、
   弾薬設定のないアドオン武器に汎用弾薬 1 個で 30 発装填、`"ammo": "none"` の武器は汎用弾薬を持っていても再装填できない、ツールチップの使用弾薬表示
+
+## 同期 (2026-12-12、TudursGuns `f1b58a8`)
+
+- 前提MOD: Forge 版 1.2.0-pre1 (`libs/tudursvehiclemod-1.2.0-pre1-forge-1.20.1.jar`、`gradle.properties` の `tudursvehiclemod_version`)。
+  Fabric 版は前提MOD 1.2.1 で開発。このMODが使う API (曳光弾 `WeaponEffects` など) は 1.2.0-pre1 にもあり、そのまま動く
+- 取り込んだ内容: 曳光弾の比率対応、不具合とパフォーマンスの修正 (Fabric 版のコミット参照)
+- 手直し:
+  - 兵士詰所のスロット判定 (`SoldierPostBlockEntity.mayPlace`/`isFood`): 1.20.1 には装備・使用後アイテムのコンポーネントが無いため、
+    防具の部位は `getEquipmentSlotForItem`、使用後に器が残る食べ物はシチュー類と `hasCraftingRemainingItem` で判定 (パッチ)
+  - 防具・武器のコンポーネントの確認 (`ArmorItem`/`HandheldWeaponItem`): Forge 版は 1.20.1 のフックで返すため、コンポーネントの有無の確認を外した (パッチ)
+  - `EntityType.getSpawnAABB` → `getAABB` (rules.json)
+  - HUD: `VanillaHudElements.SLEEP`、`HudElementRegistry.addFirst` を追加。1.20.1 は HUD 非表示 (F1) のとき GUI の描画そのものを
+    行わないため、睡眠のフェードの前に付けた要素 (煙・閃光で視界を塞ぐもの) は、F1 の間だけ世界の描画の最後 (`AFTER_LEVEL`) に描く
+- 確認 (開発環境): 専用サーバーで兵士詰所 (兵士の出撃・ゾンビの撃破、ホッパーからパン以外 (シチュー・土・はちみつ) を受け付けない)。
+  クライアントで射撃 (構えて連射)、煙の中で F1 を押しても視界が塞がれる、インベントリのアイコン

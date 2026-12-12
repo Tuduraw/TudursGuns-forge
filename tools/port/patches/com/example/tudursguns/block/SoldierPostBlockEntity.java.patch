@@ -1,6 +1,6 @@
 --- a/com/example/tudursguns/block/SoldierPostBlockEntity.java
 +++ b/com/example/tudursguns/block/SoldierPostBlockEntity.java
-@@ -18,7 +18,6 @@
+@@ -19,7 +19,6 @@
  import net.minecraft.core.NonNullList;
  import net.minecraft.core.UUIDUtil;
  import net.minecraft.core.Vec3i;
@@ -8,7 +8,40 @@
  import net.minecraft.network.chat.Component;
  import net.minecraft.server.level.ServerLevel;
  import net.minecraft.util.Mth;
-@@ -226,8 +225,9 @@
+@@ -37,7 +36,6 @@
+ import net.minecraft.world.inventory.ContainerData;
+ import net.minecraft.world.inventory.ContainerLevelAccess;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.equipment.Equippable;
+ import net.minecraft.world.level.ChunkPos;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -207,8 +205,11 @@
+ 			return HandheldWeaponItem.isWeapon(stack);
+ 		}
+ 		if (slot < FOOD_SLOT_START) {
+-			Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+-			return equippable != null && equippable.slot() == EQUIPMENT_SLOTS[slot - WEAPON_SLOT];
++			// 1.20.1: no equippable component - the armor slot vanilla (or this mod's ArmorItem) puts it in.
++			net.minecraft.world.entity.EquipmentSlot armorSlot = stack.getItem() instanceof net.minecraft.world.item.ArmorItem
++					|| stack.getItem() instanceof com.example.tudursguns.item.ArmorItem
++					? net.minecraft.world.entity.LivingEntity.getEquipmentSlotForItem(stack) : stack.getEquipmentSlot();
++			return armorSlot == EQUIPMENT_SLOTS[slot - WEAPON_SLOT];
+ 		}
+ 		if (slot < BOOK_SLOT) {
+ 			return isFood(stack);
+@@ -219,7 +220,9 @@
+ 	/** Food the post can eat. Not food that leaves something behind (a stew's bowl, a honey bottle's
+ 	 * bottle): eaten from a stack, the leftovers would have nowhere to go. */
+ 	public static boolean isFood(ItemStack stack) {
+-		return stack.has(DataComponents.FOOD) && !stack.has(DataComponents.USE_REMAINDER);
++		// 1.20.1 has no use remainder component: stews (bowl) and honey (bottle, its crafting remainder).
++		return stack.isEdible() && !(stack.getItem() instanceof net.minecraft.world.item.BowlFoodItem)
++				&& !(stack.getItem() instanceof net.minecraft.world.item.SuspiciousStewItem) && !stack.hasCraftingRemainingItem();
+ 	}
+ 
+ 	private boolean hasBook() {
+@@ -274,8 +277,9 @@
  			for (int i = ARMOR_SLOT_START; i < FOOD_SLOT_START; i++) {
  				ItemStack armor = this.items.get(i);
  				if (armor.isDamageableItem()) {
@@ -20,14 +53,14 @@
  				}
  			}
  		}
-@@ -298,9 +298,10 @@
- 	private void eat() {
+@@ -347,9 +351,10 @@
  		for (int i = FOOD_SLOT_START; i < FOOD_SLOT_START + FOOD_SLOTS; i++) {
  			ItemStack stack = this.items.get(i);
--			FoodProperties food = stack.get(DataComponents.FOOD);
+ 			// Leftover-leaving food put in before isFood refused it stays put rather than its leftovers vanish.
+-			FoodProperties food = isFood(stack) ? stack.get(DataComponents.FOOD) : null;
 -			while (food != null && !stack.isEmpty() && this.food + food.nutrition() <= MAX_FOOD) {
 -				this.food = Math.min(MAX_FOOD, this.food + food.nutrition() + food.saturation());
-+			FoodProperties food = stack.getItem().getFoodProperties(stack, null);
++			FoodProperties food = isFood(stack) ? stack.getItem().getFoodProperties(stack, null) : null;
 +			// 1.20.1 keeps a saturation modifier; the saturation it gives is nutrition * modifier * 2
 +			while (food != null && !stack.isEmpty() && this.food + food.getNutrition() <= MAX_FOOD) {
 +				this.food = Math.min(MAX_FOOD, this.food + food.getNutrition() + food.getNutrition() * food.getSaturationModifier() * 2f);

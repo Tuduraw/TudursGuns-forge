@@ -8,7 +8,7 @@ Tudur's Guns (https://github.com/Tuduraw/TudursGuns) のForge 1.20.1版
 
 ```sh
 # 前提MOD (Forge 版) の jar を libs/ に置く
-cp ../tudursvehiclemod-forge/build/libs/tudursvehiclemod-1.1.1-forge-1.20.1.jar libs/
+cp ../tudursvehiclemod-forge/build/libs/tudursvehiclemod-1.2.0-pre1-forge-1.20.1.jar libs/
 JAVA_HOME=/path/to/jdk17 ./gradlew build   # -> build/libs/tudursguns-0.1.0-forge-1.20.1.jar
 ```
 

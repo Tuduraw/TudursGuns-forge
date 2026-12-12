@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/Tuduraw/TudursGuns",
-  "commit": "6ea6a23ef57bd02515577eaa88f5ceb1d4a4dbf0",
+  "commit": "f1b58a8a3af8c705b2183a57e2f37ad407c6ed55",
   "dirty": false,
-  "subject": "Fix the first aid kit crafting recipe failing to load"
+  "subject": "Build against Tudur's Vehicle Mod 1.2.1; fix bugs and performance issues"
 }

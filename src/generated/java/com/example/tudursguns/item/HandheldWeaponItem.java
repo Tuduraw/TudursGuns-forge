@@ -169,7 +169,12 @@ public class HandheldWeaponItem extends DefinedItem<HandheldDefinition> {
 		HandheldCombat.tickRaiseState(player);
 		HandheldCombat.tickPendingShot(player, stack, base, firing);
 		HandheldCombat.tickBurst(player, stack, firing.definition(), firing.stats());
-		HandheldCombat.syncMeleeDamage(stack, base);
+		// Builds a new attribute component, so not every tick: a stack that should hit harder but has no
+		// modifier yet (fresh from a recipe or command) gets it now, the rest are re-checked periodically.
+		// Attachment changes apply it themselves (applyAttachmentEffects).
+		if (isComponentCheckTick(world, stack)) { // Forge 1.20.1: melee damage comes from getAttributeModifiers instead
+			HandheldCombat.syncMeleeDamage(stack, base);
+		}
 		// A lock only lasts while this weapon is actually being held down.
 		if (HandheldCombat.hasLockState(player) && !(player.isUsingItem() && player.getUseItem().getItem() instanceof HandheldWeaponItem)) {
 			HandheldCombat.clearLock(player);

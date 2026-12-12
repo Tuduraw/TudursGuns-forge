@@ -1,6 +1,11 @@
 --- a/com/example/tudursguns/item/ArmorItem.java
 +++ b/com/example/tudursguns/item/ArmorItem.java
-@@ -10,6 +10,7 @@
+@@ -6,11 +6,11 @@
+ import com.example.tudursguns.registry.ModComponents;
+ import java.util.function.Consumer;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.network.chat.Component;
  import net.minecraft.server.level.ServerLevel;
  import net.minecraft.world.entity.Entity;
  import net.minecraft.world.entity.EquipmentSlot;
@@ -8,8 +13,12 @@
  import net.minecraft.world.item.ItemStack;
  
  /** The one item every piece of armor is; which one comes from its tudursguns:armor component. It is
-@@ -30,6 +31,61 @@
- 		if (def != null) {
+@@ -30,9 +30,64 @@
+ 		ArmorDefinition def = ModDefinitions.ARMOR.getServer(com.example.tudursguns.registry.ModComponents.ARMOR.get(stack));
+ 		// Rebuilding the components (equippable, sound lookup, attributes) every tick per piece is wasteful:
+ 		// a stack without them (a /give) gets them now, the rest are re-checked periodically.
+-		if (def != null && (!stack.has(DataComponents.EQUIPPABLE) || isComponentCheckTick(world, stack))) {
++		if (def != null && isComponentCheckTick(world, stack)) {
  			ArmorEffects.applyComponents(stack, def);
  		}
 +	}

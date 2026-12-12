@@ -23,9 +23,9 @@
  import net.minecraft.world.phys.Vec3;
  import java.util.EnumSet;
  import java.util.Map;
-@@ -347,19 +344,17 @@
- 	 * bonuses (a bayonet), or removes it when that's 0. Unchanged stacks aren't touched, so it's cheap
- 	 * enough to call every inventory tick - which is how a weapon made by a recipe or command gets it. */
+@@ -430,19 +427,17 @@
+ 	 * bonuses (a bayonet), or removes it when that's 0. Unchanged stacks aren't touched; inventoryTick
+ 	 * calls it periodically - which is how a weapon made by a recipe or command gets it. */
  	public static void syncMeleeDamage(ItemStack stack, HandheldDefinition def) {
 +		// Forge 1.20.1: HandheldWeaponItem.getAttributeModifiers adds it (meleeModifiers).
 +	}
